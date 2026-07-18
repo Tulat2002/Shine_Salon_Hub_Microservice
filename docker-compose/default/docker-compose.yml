@@ -1,0 +1,514 @@
+#services:
+#
+#  userdb:
+#    image: mysql
+#    container_name: userdb
+#    ports:
+#      - 3301:3306
+#    healthcheck:
+#      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+#      interval: 10s
+#      timeout: 5s
+#      retries: 10
+#      start_period: 10s
+#    environment:
+#      MYSQL_ROOT_PASSWORD: root
+#      MYSQL_DATABASE: user_service
+#    networks:
+#      - tudzvl123
+#
+#  bookingdb:
+#    image: mysql
+#    container_name: bookingdb
+#    ports:
+#      - 3302:3306
+#    healthcheck:
+#      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+#      interval: 10s
+#      timeout: 5s
+#      retries: 10
+#      start_period: 10s
+#    environment:
+#      MYSQL_ROOT_PASSWORD: root
+#      MYSQL_DATABASE: booking_service
+#    networks:
+#      - tudzvl123
+#
+#  categorydb:
+#    image: mysql
+#    container_name: categorydb
+#    ports:
+#      - 3303:3306
+#    healthcheck:
+#      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+#      interval: 10s
+#      timeout: 5s
+#      retries: 10
+#      start_period: 10s
+#    environment:
+#      MYSQL_ROOT_PASSWORD: root
+#      MYSQL_DATABASE: category_service
+#    networks:
+#      - tudzvl123
+#
+#  paymentdb:
+#    image: mysql
+#    container_name: paymentdb
+#    ports:
+#      - 3304:3306
+#    healthcheck:
+#      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+#      interval: 10s
+#      timeout: 5s
+#      retries: 10
+#      start_period: 10s
+#    environment:
+#      MYSQL_ROOT_PASSWORD: root
+#      MYSQL_DATABASE: payment_service
+#    networks:
+#      - tudzvl123
+#
+#  salondb:
+#    image: mysql
+#    container_name: salondb
+#    ports:
+#      - 3305:3306
+#    healthcheck:
+#      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+#      interval: 10s
+#      timeout: 5s
+#      retries: 10
+#      start_period: 10s
+#    environment:
+#      MYSQL_ROOT_PASSWORD: root
+#      MYSQL_DATABASE: salon_service
+#    networks:
+#      - tudzvl123
+#
+#  service-offeringdb:
+#    image: mysql
+#    container_name: offeringdb
+#    ports:
+#      - 3307:3306
+#    healthcheck:
+#      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+#      interval: 10s
+#      timeout: 5s
+#      retries: 10
+#      start_period: 10s
+#    environment:
+#      MYSQL_ROOT_PASSWORD: root
+#      MYSQL_DATABASE: offering_service
+#    networks:
+#      - tudzvl123
+#
+#
+#  eurekaserver:
+#    image: "tudzvl123/shine-eurekaserver:v1"
+#    platform: linux/amd64
+#    ports:
+#      - "8070:8070"
+#    healthcheck:
+#      test: ["CMD-SHELL", "curl --fail --silent eurekaserver:8070/actuator/health/readiness | grep UP || exist 1"]
+#      interval: 10s
+#      timeout: 5s
+#      retries: 10
+#      start_period: 10s
+#    container_name: eurekaserver
+#
+#    deploy:
+#      resources:
+#        limits:
+#          memory: 700m
+#    networks:
+#      - tudzvl123
+#
+#  user:
+#    image: "tudzvl123/shine-user:v1"
+#    platform: linux/amd64
+#    ports:
+#      - "8081:8081"
+#    healthcheck:
+#      test: "curl --fail --silent user:8081/actuator/health/readiness | grep UP || exist 1"
+#      interval: 10s
+#      timeout: 5s
+#      retries: 10
+#      start_period: 10s
+#    container_name: user
+#    depends_on:
+#      userdb:
+#        condition: service_healthy
+#    environment:
+#      SPRING_APPLICATION_NAME: "shine-user-service"
+#      SPRING_DATASOURCE_URL: "jdbc:mysql://userdb:3306/user_service"
+#      SPRING_DATASOURCE_USERNAME: root
+#      SPRING_DATASOURCE_PASSWORD: root
+#      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eurekaserver:8070/eureka/
+#    deploy:
+#      resources:
+#        limits:
+#          memory: 700m
+#    networks:
+#      - tudzvl123
+#
+#  booking:
+#    image: "tudzvl123/shine-booking:v1"
+#    platform: linux/amd64
+#    ports:
+#      - "8085:8085"
+#    healthcheck:
+#      test: "curl --fail --silent booking:8085/actuator/health/readiness | grep UP || exist 1"
+#      interval: 10s
+#      timeout: 5s
+#      retries: 10
+#      start_period: 10s
+#    container_name: booking
+#    depends_on:
+#      bookingdb:
+#        condition: service_healthy
+#    environment:
+#      SPRING_APPLICATION_NAME: "shine-booking-service"
+#      SPRING_DATASOURCE_URL: "jdbc:mysql://bookingdb:3306/booking_service"
+#      SPRING_DATASOURCE_USERNAME: root
+#      SPRING_DATASOURCE_PASSWORD: root
+#      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eurekaserver:8070/eureka/
+#    deploy:
+#      resources:
+#        limits:
+#          memory: 700m
+#    networks:
+#      - tudzvl123
+#
+#  category:
+#    image: "tudzvl123/shine-category:v1"
+#    platform: linux/amd64
+#    ports:
+#      - "8083:8083"
+#    healthcheck:
+#      test: "curl --fail --silent category:8083/actuator/health/readiness | grep UP || exist 1"
+#      interval: 10s
+#      timeout: 5s
+#      retries: 10
+#      start_period: 10s
+#    container_name: category
+#    depends_on:
+#      categorydb:
+#        condition: service_healthy
+#    environment:
+#      SPRING_APPLICATION_NAME: "shine-category-service"
+#      SPRING_DATASOURCE_URL: "jdbc:mysql://categorydb:3306/category_service"
+#      SPRING_DATASOURCE_USERNAME: root
+#      SPRING_DATASOURCE_PASSWORD: root
+#      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eurekaserver:8070/eureka/
+#    deploy:
+#      resources:
+#        limits:
+#          memory: 700m
+#    networks:
+#      - tudzvl123
+#
+#  payment:
+#    image: "tudzvl123/shine-payment:v1"
+#    platform: linux/amd64
+#    ports:
+#      - "8086:8086"
+#    healthcheck:
+#      test: "curl --fail --silent payment:8086/actuator/health/readiness | grep UP || exist 1"
+#      interval: 10s
+#      timeout: 5s
+#      retries: 10
+#      start_period: 10s
+#    container_name: payment
+#    depends_on:
+#      paymentdb:
+#        condition: service_healthy
+#    environment:
+#      SPRING_APPLICATION_NAME: "shine-payment-service"
+#      SPRING_DATASOURCE_URL: "jdbc:mysql://paymentdb:3306/payment_service"
+#      SPRING_DATASOURCE_USERNAME: root
+#      SPRING_DATASOURCE_PASSWORD: root
+#      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eurekaserver:8070/eureka/
+#    deploy:
+#      resources:
+#        limits:
+#          memory: 700m
+#    networks:
+#      - tudzvl123
+#
+#  salon:
+#    image: "tudzvl123/shine-salon:v1"
+#    platform: linux/amd64
+#    ports:
+#      - "8082:8082"
+#    healthcheck:
+#      test: "curl --fail --silent salon:8082/actuator/health/readiness | grep UP || exist 1"
+#      interval: 10s
+#      timeout: 5s
+#      retries: 10
+#      start_period: 10s
+#    container_name: salon
+#    depends_on:
+#      salondb:
+#        condition: service_healthy
+#    environment:
+#      SPRING_APPLICATION_NAME: "shine-salon-service"
+#      SPRING_DATASOURCE_URL: "jdbc:mysql://salondb:3306/salon_service"
+#      SPRING_DATASOURCE_USERNAME: root
+#      SPRING_DATASOURCE_PASSWORD: root
+#      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eurekaserver:8070/eureka/
+#    deploy:
+#      resources:
+#        limits:
+#          memory: 700m
+#    networks:
+#      - tudzvl123
+#
+#  service-offering:
+#    image: "tudzvl123/shine-service-offering:v1"
+#    platform: linux/amd64
+#    ports:
+#      - "8084:8084"
+#    healthcheck:
+#      test: "curl --fail --silent service-offering:8084/actuator/health/readiness | grep UP || exist 1"
+#      interval: 10s
+#      timeout: 5s
+#      retries: 10
+#      start_period: 10s
+#    container_name: service-offering
+#    depends_on:
+#      service-offeringdb:
+#        condition: service_healthy
+#    environment:
+#      SPRING_APPLICATION_NAME: "shine-offering-service"
+#      SPRING_DATASOURCE_URL: "jdbc:mysql://offeringdb:3306/offering_service"
+#      SPRING_DATASOURCE_USERNAME: root
+#      SPRING_DATASOURCE_PASSWORD: root
+#      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eurekaserver:8070/eureka/
+#    deploy:
+#      resources:
+#        limits:
+#          memory: 700m
+#    networks:
+#      - tudzvl123
+#
+#  apigateway:
+#    image: "tudzvl123/shine-apigateway:v1"
+#    platform: linux/amd64
+#    ports:
+#      - "8080:8080"
+#    healthcheck:
+#      test: "curl --fail --silent apigateway:8080/actuator/health/readiness | grep UP || exist 1"
+#      interval: 10s
+#      timeout: 5s
+#      retries: 10
+#      start_period: 10s
+#    container_name: apigateway
+#    environment:
+#      SPRING_APPLICATION_NAME: "shine-api-gateway"
+#      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eurekaserver:8070/eureka/
+#    deploy:
+#      resources:
+#        limits:
+#          memory: 700m
+#    networks:
+#      - tudzvl123
+#
+#
+#networks:
+#  tudzvl123:
+#    driver: "bridge"
+
+version: "3.9"
+
+services:
+
+  mysql:
+    platform: linux/amd64
+    image: mysql:8
+    container_name: shine-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./initdb:/docker-entrypoint-initdb.d
+    networks:
+      - shine-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  eurekaserver:
+    platform: linux/amd64
+    image: tudzvl123/shine-eurekaserver:v1
+    container_name: eurekaserver
+    restart: unless-stopped
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xmx150m -Xms64m
+    ports:
+      - "8070:8070"
+    networks:
+      - shine-network
+
+  apigateway:
+    platform: linux/amd64
+    image: tudzvl123/shine-apigateway:v1
+    container_name: apigateway
+    restart: unless-stopped
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xmx150m -Xms64m
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eurekaserver:8070/eureka/
+    ports:
+      - "8080:8080"
+    depends_on:
+      - eurekaserver
+    networks:
+      - shine-network
+
+  user:
+    platform: linux/amd64
+    image: tudzvl123/shine-user:v1
+    container_name: user
+    restart: unless-stopped
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xmx150m -Xms64m
+      - SPRING_DATASOURCE_URL=jdbc:mysql://shine-mysql:3306/user_db
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eurekaserver:8070/eureka/
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eurekaserver:
+        condition: service_started
+    networks:
+      - shine-network
+
+  salon:
+    platform: linux/amd64
+    image: tudzvl123/shine-salon:v1
+    container_name: salon
+    restart: unless-stopped
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xmx150m -Xms64m
+      - SPRING_DATASOURCE_URL=jdbc:mysql://shine-mysql:3306/salon_db
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eurekaserver:8070/eureka/
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eurekaserver:
+        condition: service_started
+    networks:
+      - shine-network
+
+  category:
+    platform: linux/amd64
+    image: tudzvl123/shine-category:v1
+    container_name: category
+    restart: unless-stopped
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xmx150m -Xms64m
+      - SPRING_DATASOURCE_URL=jdbc:mysql://shine-mysql:3306/category_db
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eurekaserver:8070/eureka/
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eurekaserver:
+        condition: service_started
+    networks:
+      - shine-network
+
+  service-offering:
+    platform: linux/amd64
+    image: tudzvl123/shine-service-offering:v1
+    container_name: service-offering
+    restart: unless-stopped
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xmx150m -Xms64m
+      - SPRING_DATASOURCE_URL=jdbc:mysql://shine-mysql:3306/offering_db
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eurekaserver:8070/eureka/
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eurekaserver:
+        condition: service_started
+    networks:
+      - shine-network
+
+  booking:
+    platform: linux/amd64
+    image: tudzvl123/shine-booking:v1
+    container_name: booking
+    restart: unless-stopped
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xmx150m -Xms64m
+      - SPRING_DATASOURCE_URL=jdbc:mysql://shine-mysql:3306/booking_db
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eurekaserver:8070/eureka/
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eurekaserver:
+        condition: service_started
+    networks:
+      - shine-network
+
+  payment:
+    platform: linux/amd64
+    image: tudzvl123/shine-payment:v1
+    container_name: payment
+    restart: unless-stopped
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xmx150m -Xms64m
+      - SPRING_DATASOURCE_URL=jdbc:mysql://shine-mysql:3306/payment_db
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eurekaserver:8070/eureka/
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eurekaserver:
+        condition: service_started
+    networks:
+      - shine-network
+
+volumes:
+  mysql_data:
+
+networks:
+  shine-network:

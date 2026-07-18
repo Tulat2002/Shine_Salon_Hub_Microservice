@@ -1,0 +1,73 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: shine-api-gateway
+
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+
+      routes:
+        - id: SHINE_USER_SERVICE
+          uri: lb://SHINE-USER-SERVICE
+          predicates:
+            - Path=/auth/**, /api/admin/users/**, /api/users/**, /users/**
+
+        - id: SHINE_SALON_SERVICE
+          uri: lb://SHINE-SALON-SERVICE
+          predicates:
+            - Path=/salons/**, /api/salons/**, /api/admin/salons/**, /api/salons
+
+        - id: SHINE_CATEGORY_SERVICE
+          uri: lb://SHINE-CATEGORY-SERVICE
+          predicates:
+            - Path=/api/categories/**
+
+        - id: SHINE_NOTIFICATION_SERVICE
+          uri: lb://SHINE-NOTIFICATION-SERVICE
+          predicates:
+            - Path=/api/notifications/**
+
+        - id: SHINE_REVIEW_SERVICE
+          uri: lb://SHINE-REVIEW-SERVICE
+          predicates:
+            - Path=/api/reviews/**
+
+        - id: SHINE_OFFERING_SERVICE
+          uri: lb://SHINE-OFFERING-SERVICE
+          predicates:
+            - Path=/api/service-offering/**
+
+        - id: SHINE_BOOKING_SERVICE
+          uri: lb://SHINE-BOOKING-SERVICE
+          predicates:
+            - Path=/api/bookings/**
+
+        - id: SHINE_PAYMENT_SERVICE
+          uri: lb://SHINE-PAYMENT-SERVICE
+          predicates:
+            - Path=/api/payments/**
+#      logging:
+#        level:
+#          org.springframework.cloud.gateway: DEBUG
+  security:
+    oauth2:
+      resource server:
+        jwt:
+          jwk-set-uri: "http://localhost:8180/realms/master/protocol/openid-connect/certs"
+
+eureka:
+  instance:
+    prefer-ip-address: true
+  client:
+    fetch-registry: true
+    register-with-eureka: true
+    service-url:
+      defaultZone: "http://localhost:8070/eureka/"

@@ -1,0 +1,28 @@
+# macOS
+.DS_Store
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# VS Code
+.vscode/
+
+# Maven
+**/target/
+
+# Gradle
+**/.gradle/
+**/build/
+
+# Node
+**/node_modules/
+**/dist/
+
+# Logs
+*.log
+logs/
+
+# Environment
+.env
+.env.*

@@ -1,0 +1,6 @@
+CREATE DATABASE user_db;
+CREATE DATABASE salon_db;
+CREATE DATABASE category_db;
+CREATE DATABASE offering_db;
+CREATE DATABASE booking_db;
+CREATE DATABASE payment_db;
